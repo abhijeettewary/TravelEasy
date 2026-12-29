@@ -74,6 +74,31 @@ app.post("/api/trains",(req,res)=>{
     res.status(201).json({message:"Train added successfully",train:newTrain});
 
 });
+// route 5
+app.patch("/api/trains/:trainNumber",(req,res)=>{
+    const requestedNumber=req.params.trainNumber;
+    const foundTrain=trains.find((train)=>train.trainNumber===requestedNumber);
+      if(!foundTrain){
+        return res.status(404).json({error:"Train not found"});
+      }
+      if(req.body.availableSeats!==undefined){
+        foundTrain.availableSeats=req.body.availableSeats;
+      }
+      if(req.body.fare!==undefined){
+        foundTrain.fare=req.body.fare;
+      }
+      res.status(200).json({message:"Train updated successfully",train:foundTrain});
+});
+// route 6
+app.delete("/api/trains/:trainNumber",(req,res)=>{
+    const requestedNumber=req.params.trainNumber;
+    const trainIndex=trains.findIndex((train)=>train.trainNumber===requestedNumber);
+    if(trainIndex==-1){
+      return res.status(404).json({error:"Train not found"});
+    }
+    const removedTrain=trains.splice(trainIndex,1)[0];
+    res.status(200).json({message:"Train deleted successfully",train:removedTrain});  
+});
 app.listen(PORT,()=>{
     console.log(`Server is running on http://localhost:${PORT}`);
 });
