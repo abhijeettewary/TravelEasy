@@ -1,6 +1,10 @@
+require("dotenv").config();
+const dns = require("dns");
+dns.setServers(["8.8.8.8", "1.1.1.1"]);
 const express=require('express');
 const app=express();
-const PORT=5000;
+const mongoose=require('mongoose');
+const PORT=process.env.PORT||5000;
 app.use(express.json());
 app.use((req,res,next)=>{
     console.log(`${req.method} ${req.url}`);
@@ -99,6 +103,18 @@ app.delete("/api/trains/:trainNumber",(req,res)=>{
     const removedTrain=trains.splice(trainIndex,1)[0];
     res.status(200).json({message:"Train deleted successfully",train:removedTrain});  
 });
-app.listen(PORT,()=>{
-    console.log(`Server is running on http://localhost:${PORT}`);
-});
+async function startServer(){
+  try{
+    await mongoose.connect(process.env.MONGO_URI);
+    console.log("Connected to MongoDB");
+    app.listen(PORT,()=>{
+      console.log(`Server is running on port ${PORT}`);
+    });
+  }
+  catch(error){
+    console.error("Error connecting to MongoDB:",error);
+    process.exit(1);
+  }
+  
+}
+startServer();
